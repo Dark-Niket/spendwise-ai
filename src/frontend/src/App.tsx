@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppShell } from './components/AppShell';
+import { AppShell, type ActiveView } from './components/AppShell';
 import { AgentEvidenceDrawer } from './features/campaign/AgentEvidenceDrawer';
 import { BriefComposer } from './features/campaign/BriefComposer';
 import { BudgetAllocationChart } from './features/campaign/BudgetAllocationChart';
@@ -14,6 +14,7 @@ import {
   LoadingPlanState,
 } from './features/campaign/PlanStates';
 import { RevisionPanel } from './features/campaign/RevisionPanel';
+import { LandingPage } from './features/landing/LandingPage';
 import { ApiError, apiClient } from './lib/apiClient';
 import type {
   ApprovalStatus,
@@ -25,6 +26,7 @@ import type {
 const STORAGE_KEY = 'spendwise_saved_session_v1';
 
 export function App() {
+  const [activeView, setActiveView] = useState<ActiveView>('landing');
   const [isMockMode, setIsMockMode] = useState(false);
   const [apiStatusLabel, setApiStatusLabel] = useState('Checking API…');
   const [lastRequest, setLastRequest] = useState<PlanRequest | null>(null);
@@ -154,113 +156,139 @@ export function App() {
     void runPlanRequest(fallbackRequest, true);
   };
 
+  const handleOpenFromLanding = (withMockDemo = false) => {
+    setActiveView('workspace');
+    if (withMockDemo) {
+      setIsMockMode(true);
+      void runPlanRequest(
+        {
+          brief:
+            'We are launching a sunscreen for college students. We have ₹10 lakh. Prioritize reach and engagement.',
+          budget_inr: 1000000,
+        },
+        true
+      );
+    }
+  };
+
   return (
     <AppShell
+      activeView={activeView}
+      onChangeView={setActiveView}
       isMockMode={isMockMode}
       onToggleMockMode={() => setIsMockMode((prev) => !prev)}
       apiStatusLabel={isMockMode ? 'Mock Fixture Mode' : apiStatusLabel}
     >
-      <BriefComposer
-        isLoading={isLoading}
-        hasSavedSession={hasSavedSession}
-        onSubmit={(req) => void runPlanRequest(req)}
-        onLoadSavedSession={handleLoadSavedSession}
-      />
-
-      {errorMessage && (
-        <ErrorPlanBanner
-          message={errorMessage}
-          onRetry={() => {
-            if (lastRequest) void runPlanRequest(lastRequest, false);
-          }}
-          onUseMockPreview={handleUseMockPreview}
-        />
-      )}
-
-      {isLoading && <LoadingPlanState />}
-
-      {!isLoading && !plan && !errorMessage && <EmptyPlanState />}
-
-      {!isLoading && plan && (
+      {activeView === 'landing' ? (
+        <LandingPage onOpenWorkspace={handleOpenFromLanding} />
+      ) : (
         <>
-          <PlanActionsBar
-            plan={plan}
-            approvalStatus={approvalStatus}
-            onApprove={() => setApprovalStatus('approved')}
-            onSaveSession={handleSaveSession}
-            onOpenEvidence={() => setIsEvidenceOpen(true)}
+          <BriefComposer
+            isLoading={isLoading}
+            hasSavedSession={hasSavedSession}
+            onSubmit={(req) => void runPlanRequest(req)}
+            onLoadSavedSession={handleLoadSavedSession}
           />
 
-          <InferredBriefPanel summary={plan.brief_summary} />
+          {errorMessage && (
+            <ErrorPlanBanner
+              message={errorMessage}
+              onRetry={() => {
+                if (lastRequest) void runPlanRequest(lastRequest, false);
+              }}
+              onUseMockPreview={handleUseMockPreview}
+            />
+          )}
 
-          <BudgetSummaryBar
-            budget={plan.budget}
-            recommendations={plan.recommendations}
-            comparison={plan.comparison}
-            isMock={isMockMode}
-          />
+          {isLoading && <LoadingPlanState />}
 
-          <div className="plan-grid">
-            <section aria-labelledby="creator-allocations-heading">
-              <div className="section-header" style={{ marginBottom: '12px' }}>
-                <div>
-                  <h3 id="creator-allocations-heading" className="section-title">
-                    Recommended creator portfolio
-                  </h3>
-                  <p className="section-subtitle">
-                    Masked creator identifiers with simulated fees and crawl-snapshot view intervals
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={() => setIsEvidenceOpen(true)}
-                >
-                  View 3-Agent Evidence
-                </button>
-              </div>
+          {!isLoading && !plan && !errorMessage && <EmptyPlanState />}
 
-              <div className="creator-list">
-                {plan.recommendations.map((creator) => (
-                  <CreatorCard
-                    key={creator.masked_creator_id}
-                    creator={creator}
-                    totalBudgetInr={plan.budget.requested_inr}
-                    onChallengeCreator={(creatorId) =>
-                      setDraftRevision(`Why is ${creatorId} in this plan and what are the risks?`)
-                    }
-                  />
-                ))}
-              </div>
-            </section>
-
-            <div style={{ display: 'grid', gap: '24px' }}>
-              <BudgetAllocationChart
-                recommendations={plan.recommendations}
-                budget={plan.budget}
+          {!isLoading && plan && (
+            <>
+              <PlanActionsBar
+                plan={plan}
+                approvalStatus={approvalStatus}
+                onApprove={() => setApprovalStatus('approved')}
+                onSaveSession={handleSaveSession}
+                onOpenEvidence={() => setIsEvidenceOpen(true)}
               />
-            </div>
-          </div>
 
-          <DecisionExplanationPanel
-            explanation={plan.decision_explanation}
-            dataNotice={plan.data_notice}
-          />
+              <InferredBriefPanel summary={plan.brief_summary} />
 
-          <RevisionPanel
-            plan={plan}
-            previousPlan={previousPlan}
-            draftInstruction={draftRevision}
-            isRevising={isRevising}
-            onRevise={(inst) => void handleRevise(inst)}
-          />
+              <BudgetSummaryBar
+                budget={plan.budget}
+                recommendations={plan.recommendations}
+                comparison={plan.comparison}
+                isMock={isMockMode}
+              />
 
-          <AgentEvidenceDrawer
-            isOpen={isEvidenceOpen}
-            onClose={() => setIsEvidenceOpen(false)}
-            agentSummary={plan.agent_summary}
-            recommendations={plan.recommendations}
-          />
+              <div className="plan-grid">
+                <section aria-labelledby="creator-allocations-heading">
+                  <div className="section-header" style={{ marginBottom: '12px' }}>
+                    <div>
+                      <h3 id="creator-allocations-heading" className="section-title">
+                        Recommended creator portfolio
+                      </h3>
+                      <p className="section-subtitle">
+                        Masked creator identifiers with simulated fees and crawl-snapshot view
+                        intervals
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => setIsEvidenceOpen(true)}
+                    >
+                      View 3-Agent Evidence
+                    </button>
+                  </div>
+
+                  <div className="creator-list">
+                    {plan.recommendations.map((creator) => (
+                      <CreatorCard
+                        key={creator.masked_creator_id}
+                        creator={creator}
+                        totalBudgetInr={plan.budget.requested_inr}
+                        onChallengeCreator={(creatorId) =>
+                          setDraftRevision(
+                            `Why is ${creatorId} in this plan and what are the risks?`
+                          )
+                        }
+                      />
+                    ))}
+                  </div>
+                </section>
+
+                <div style={{ display: 'grid', gap: '24px' }}>
+                  <BudgetAllocationChart
+                    recommendations={plan.recommendations}
+                    budget={plan.budget}
+                  />
+                </div>
+              </div>
+
+              <DecisionExplanationPanel
+                explanation={plan.decision_explanation}
+                dataNotice={plan.data_notice}
+              />
+
+              <RevisionPanel
+                plan={plan}
+                previousPlan={previousPlan}
+                draftInstruction={draftRevision}
+                isRevising={isRevising}
+                onRevise={(inst) => void handleRevise(inst)}
+              />
+
+              <AgentEvidenceDrawer
+                isOpen={isEvidenceOpen}
+                onClose={() => setIsEvidenceOpen(false)}
+                agentSummary={plan.agent_summary}
+                recommendations={plan.recommendations}
+              />
+            </>
+          )}
         </>
       )}
     </AppShell>

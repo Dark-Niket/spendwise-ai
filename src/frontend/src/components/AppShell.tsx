@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
 import { ShieldCheck } from 'lucide-react';
 
+export type ActiveView = 'landing' | 'workspace';
+
 interface AppShellProps {
+  activeView: ActiveView;
+  onChangeView: (view: ActiveView) => void;
   isMockMode: boolean;
   onToggleMockMode: () => void;
   apiStatusLabel: string;
@@ -9,6 +13,8 @@ interface AppShellProps {
 }
 
 export function AppShell({
+  activeView,
+  onChangeView,
   isMockMode,
   onToggleMockMode,
   apiStatusLabel,
@@ -20,14 +26,35 @@ export function AppShell({
     <div className="app-shell">
       <header className="app-header">
         <div className="app-header-inner">
-          <div className="brand">
-            <div className="brand-mark" aria-hidden="true">
-              SW
+          <div style={{ display: 'flex', alignItems: 'center', gap: '24px', flexWrap: 'wrap' }}>
+            <div className="brand">
+              <div className="brand-mark" aria-hidden="true">
+                SW
+              </div>
+              <div>
+                <h1 className="brand-title">SpendWise</h1>
+                <p className="brand-subtitle">Creator Campaign Strategist</p>
+              </div>
             </div>
-            <div>
-              <h1 className="brand-title">SpendWise</h1>
-              <p className="brand-subtitle">Creator Campaign Strategist</p>
-            </div>
+
+            <nav aria-label="Primary navigation" style={{ display: 'flex', gap: '4px' }}>
+              <button
+                type="button"
+                className={`btn btn-sm ${activeView === 'landing' ? '' : 'btn-ghost'}`}
+                onClick={() => onChangeView('landing')}
+                aria-current={activeView === 'landing' ? 'page' : undefined}
+              >
+                Overview
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${activeView === 'workspace' ? '' : 'btn-ghost'}`}
+                onClick={() => onChangeView('workspace')}
+                aria-current={activeView === 'workspace' ? 'page' : undefined}
+              >
+                Workspace
+              </button>
+            </nav>
           </div>
 
           <div className="header-meta">

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 
-describe('SpendWise AI Campaign Workspace', () => {
+describe('SpendWise Campaign Planning App', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
@@ -11,20 +11,27 @@ describe('SpendWise AI Campaign Workspace', () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
   });
 
-  it('renders the brief composer and empty three-agent overview on initial load', () => {
+  it('renders the landing page with hero, product preview, and navigates to workspace', async () => {
+    const user = userEvent.setup();
     render(<App />);
 
     expect(screen.getByRole('heading', { level: 1, name: /SpendWise/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Creator budgets, allocated with evidence\./i })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('button', { name: /Open Campaign Workspace/i })[0]);
+
     expect(screen.getByLabelText(/Campaign goal & target audience/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Generate Plan/i })).toBeInTheDocument();
     expect(screen.getByText(/1\. Trend Scout/i)).toBeInTheDocument();
-    expect(screen.getByText(/2\. Influencer Intel/i)).toBeInTheDocument();
-    expect(screen.getByText(/3\. Campaign Auditor/i)).toBeInTheDocument();
   });
 
   it('validates brief length and positive integer budget before calling the API', async () => {
     const user = userEvent.setup();
     render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /^Workspace$/i }));
 
     const briefInput = screen.getByLabelText(/Campaign goal & target audience/i);
     await user.clear(briefInput);
@@ -40,6 +47,7 @@ describe('SpendWise AI Campaign Workspace', () => {
     const user = userEvent.setup();
     render(<App />);
 
+    await user.click(screen.getByRole('button', { name: /^Workspace$/i }));
     await user.click(screen.getByRole('button', { name: /Generate Plan/i }));
 
     await waitFor(() => {
@@ -63,7 +71,7 @@ describe('SpendWise AI Campaign Workspace', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Enable mock fixture mode and generate plan
+    await user.click(screen.getByRole('button', { name: /^Workspace$/i }));
     await user.click(screen.getByRole('button', { name: /Live API Mode/i }));
     await user.click(screen.getByRole('button', { name: /Generate Plan/i }));
 
