@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, GitCompareArrows, HelpCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import type { DecisionExplanation } from '../../types/api';
 
 interface DecisionExplanationPanelProps {
@@ -11,104 +11,70 @@ export function DecisionExplanationPanel({
   dataNotice,
 }: DecisionExplanationPanelProps) {
   return (
-    <section className="card" aria-labelledby="decision-explanation-heading">
-      <h3 id="decision-explanation-heading" className="section-title">
-        Decision Rationale &amp; Uncertainty
-      </h3>
-      <p className="section-subtitle" style={{ marginBottom: '16px' }}>
-        Why the optimizer chose this allocation, what alternatives were traded off, and what could
-        invalidate these assumptions.
-      </p>
+    <section className="surface" aria-labelledby="decision-explanation-heading">
+      <div className="section-header" style={{ marginBottom: '12px' }}>
+        <div>
+          <h3 id="decision-explanation-heading" className="section-title">
+            Decision rationale &amp; uncertainty
+          </h3>
+          <p className="section-subtitle">
+            Why the optimizer chose this allocation, what alternatives were traded off, and what
+            could invalidate these assumptions.
+          </p>
+        </div>
+      </div>
 
-      <div className="grid-3">
-        <div className="card card-compact" style={{ background: 'var(--bg-elevated)' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              marginBottom: '8px',
-              fontWeight: 600,
-              fontSize: '14px',
-            }}
-          >
-            <CheckCircle2 size={16} color="var(--status-success)" aria-hidden="true" />
+      <div className="editorial-grid">
+        <div className="editorial-col">
+          <div className="status-inline" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+            <span className="status-dot status-dot-success" aria-hidden="true" />
             Why This Plan
           </div>
-          <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px', color: 'var(--text-secondary)' }}>
+          <ul className="editorial-list">
             {explanation.why_this_plan.map((item, idx) => (
-              <li key={idx} style={{ marginBottom: '6px' }}>
-                {item}
-              </li>
+              <li key={idx}>{item}</li>
             ))}
           </ul>
         </div>
 
-        <div className="card card-compact" style={{ background: 'var(--bg-elevated)' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              marginBottom: '8px',
-              fontWeight: 600,
-              fontSize: '14px',
-            }}
-          >
-            <GitCompareArrows size={16} color="var(--accent-cyan)" aria-hidden="true" />
+        <div className="editorial-col">
+          <div className="status-inline" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+            <span className="status-dot status-dot-accent" aria-hidden="true" />
             What Was Given Up
           </div>
-          <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px', color: 'var(--text-secondary)' }}>
+          <ul className="editorial-list">
             {explanation.what_was_given_up.map((item, idx) => (
-              <li key={idx} style={{ marginBottom: '6px' }}>
-                {item}
-              </li>
+              <li key={idx}>{item}</li>
             ))}
           </ul>
         </div>
 
-        <div className="card card-compact" style={{ background: 'var(--bg-elevated)' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              marginBottom: '8px',
-              fontWeight: 600,
-              fontSize: '14px',
-            }}
-          >
-            <HelpCircle size={16} color="var(--status-warning)" aria-hidden="true" />
+        <div className="editorial-col">
+          <div className="status-inline" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+            <span className="status-dot status-dot-warning" aria-hidden="true" />
             What Could Prove It Wrong
           </div>
-          <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px', color: 'var(--text-secondary)' }}>
+          <ul className="editorial-list">
             {explanation.what_could_prove_it_wrong.map((item, idx) => (
-              <li key={idx} style={{ marginBottom: '6px' }}>
-                {item}
-              </li>
+              <li key={idx}>{item}</li>
             ))}
           </ul>
         </div>
       </div>
 
       {dataNotice.length > 0 && (
-        <div
-          style={{
-            marginTop: '16px',
-            padding: '10px 12px',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--status-warning-soft)',
-            border: '1px solid rgba(251, 191, 36, 0.3)',
-            display: 'flex',
-            gap: '8px',
-            alignItems: 'flex-start',
-            fontSize: '12px',
-            color: 'var(--text-secondary)',
-          }}
-        >
-          <AlertCircle size={16} color="var(--status-warning)" style={{ flexShrink: 0, marginTop: '1px' }} />
+        <div className="notice-bar" style={{ marginTop: '16px' }}>
+          <AlertCircle
+            size={15}
+            strokeWidth={1.5}
+            color="var(--status-warning)"
+            style={{ flexShrink: 0, marginTop: '2px' }}
+            aria-hidden="true"
+          />
           <div>
-            <strong style={{ color: 'var(--text-primary)' }}>Data &amp; Simulation Notice: </strong>
+            <strong style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
+              Data &amp; simulation notice:{' '}
+            </strong>
             {dataNotice.join(' · ')}
           </div>
         </div>

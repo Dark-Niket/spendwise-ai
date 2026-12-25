@@ -14,7 +14,7 @@ describe('SpendWise AI Campaign Workspace', () => {
   it('renders the brief composer and empty three-agent overview on initial load', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { level: 1, name: /SpendWise AI/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /SpendWise/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/Campaign goal & target audience/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Generate Plan/i })).toBeInTheDocument();
     expect(screen.getByText(/1\. Trend Scout/i)).toBeInTheDocument();

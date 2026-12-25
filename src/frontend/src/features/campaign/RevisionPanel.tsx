@@ -41,20 +41,11 @@ export function RevisionPanel({
   const revision = plan.revision;
 
   return (
-    <section className="card" aria-labelledby="revision-panel-heading">
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          gap: '12px',
-          flexWrap: 'wrap',
-          marginBottom: '12px',
-        }}
-      >
+    <section className="surface" aria-labelledby="revision-panel-heading">
+      <div className="section-header">
         <div>
-          <h3 id="revision-panel-heading" className="section-title" style={{ marginBottom: '2px' }}>
-            Challenge or Revise This Plan
+          <h3 id="revision-panel-heading" className="section-title">
+            Challenge or revise this plan
           </h3>
           <p className="section-subtitle">
             Ask why a creator was excluded, swap constraints, or adjust budget in plain language.
@@ -100,20 +91,16 @@ export function RevisionPanel({
           className="btn btn-primary"
           disabled={isRevising || instruction.trim().length === 0}
         >
-          <Send size={14} aria-hidden="true" />
+          <Send size={14} strokeWidth={1.5} aria-hidden="true" />
           {isRevising ? 'Revising…' : 'Revise Plan'}
         </button>
       </form>
 
       {revision && (
         <div
-          className="card card-compact"
+          className="surface-recessed"
           aria-label="Before and after plan comparison"
-          style={{
-            marginTop: '16px',
-            background: 'var(--bg-elevated)',
-            borderColor: 'rgba(34, 211, 238, 0.3)',
-          }}
+          style={{ marginTop: '16px' }}
         >
           <div
             style={{
@@ -125,42 +112,25 @@ export function RevisionPanel({
               marginBottom: '10px',
             }}
           >
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontWeight: 600,
-                fontSize: '14px',
-              }}
-            >
-              <GitCompare size={16} color="var(--accent-cyan)" aria-hidden="true" />
+            <span className="status-inline" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+              <GitCompare size={15} strokeWidth={1.5} color="var(--accent-text)" aria-hidden="true" />
               Before / After Comparison
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span className="badge mono">
+              <span className="meta-tag mono">
                 Before: {formatInr(revision.previous_budget_inr)}
                 {previousPlan ? ` (${previousPlan.recommendations.length} creators)` : ''}
               </span>
-              <ArrowRight size={14} color="var(--text-muted)" aria-hidden="true" />
-              <span className="badge badge-cyan mono">
+              <ArrowRight size={14} strokeWidth={1.5} color="var(--text-muted)" aria-hidden="true" />
+              <span className="meta-tag meta-tag-accent mono">
                 After: {formatInr(revision.new_budget_inr)} ({plan.recommendations.length} creators)
               </span>
             </div>
           </div>
 
-          <ul
-            style={{
-              margin: 0,
-              paddingLeft: '18px',
-              fontSize: '13px',
-              color: 'var(--text-secondary)',
-            }}
-          >
+          <ul className="editorial-list">
             {revision.changes.map((change, index) => (
-              <li key={index} style={{ marginBottom: '4px' }}>
-                {change}
-              </li>
+              <li key={index}>{change}</li>
             ))}
           </ul>
         </div>

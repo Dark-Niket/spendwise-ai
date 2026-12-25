@@ -200,52 +200,47 @@ export function App() {
             isMock={isMockMode}
           />
 
-          <BudgetAllocationChart
-            recommendations={plan.recommendations}
-            budget={plan.budget}
-          />
-
-          <section aria-labelledby="creator-allocations-heading">
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '12px',
-                marginBottom: '12px',
-                flexWrap: 'wrap',
-              }}
-            >
-              <div>
-                <h3 id="creator-allocations-heading" className="section-title" style={{ margin: 0 }}>
-                  Recommended Creator Portfolio
-                </h3>
-                <p className="section-subtitle">
-                  Masked creator identifiers with simulated fees and crawl-snapshot view intervals
-                </p>
+          <div className="plan-grid">
+            <section aria-labelledby="creator-allocations-heading">
+              <div className="section-header" style={{ marginBottom: '12px' }}>
+                <div>
+                  <h3 id="creator-allocations-heading" className="section-title">
+                    Recommended creator portfolio
+                  </h3>
+                  <p className="section-subtitle">
+                    Masked creator identifiers with simulated fees and crawl-snapshot view intervals
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => setIsEvidenceOpen(true)}
+                >
+                  View 3-Agent Evidence
+                </button>
               </div>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => setIsEvidenceOpen(true)}
-              >
-                View 3-Agent Evidence
-              </button>
-            </div>
 
-            <div className="grid-2">
-              {plan.recommendations.map((creator) => (
-                <CreatorCard
-                  key={creator.masked_creator_id}
-                  creator={creator}
-                  totalBudgetInr={plan.budget.requested_inr}
-                  onChallengeCreator={(creatorId) =>
-                    setDraftRevision(`Why is ${creatorId} in this plan and what are the risks?`)
-                  }
-                />
-              ))}
+              <div className="creator-list">
+                {plan.recommendations.map((creator) => (
+                  <CreatorCard
+                    key={creator.masked_creator_id}
+                    creator={creator}
+                    totalBudgetInr={plan.budget.requested_inr}
+                    onChallengeCreator={(creatorId) =>
+                      setDraftRevision(`Why is ${creatorId} in this plan and what are the risks?`)
+                    }
+                  />
+                ))}
+              </div>
+            </section>
+
+            <div style={{ display: 'grid', gap: '24px' }}>
+              <BudgetAllocationChart
+                recommendations={plan.recommendations}
+                budget={plan.budget}
+              />
             </div>
-          </section>
+          </div>
 
           <DecisionExplanationPanel
             explanation={plan.decision_explanation}

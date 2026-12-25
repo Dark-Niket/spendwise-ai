@@ -74,7 +74,7 @@ export function PlanActionsBar({
 
   return (
     <section
-      className="card card-compact"
+      className="surface surface-compact"
       aria-label="Plan actions"
       style={{
         display: 'flex',
@@ -84,16 +84,16 @@ export function PlanActionsBar({
         flexWrap: 'wrap',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
         <span className="mono" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-          ID: {plan.campaign_id}
+          {plan.campaign_id}
         </span>
         <span
-          className={`badge ${
+          className={`meta-tag ${
             approvalStatus === 'approved'
-              ? 'badge-success'
+              ? 'meta-tag-success'
               : approvalStatus === 'saved'
-                ? 'badge-cyan'
+                ? 'meta-tag-accent'
                 : ''
           }`}
         >
@@ -103,19 +103,19 @@ export function PlanActionsBar({
 
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <button type="button" className="btn btn-sm" onClick={onOpenEvidence}>
-          <Eye size={14} aria-hidden="true" />
+          <Eye size={14} strokeWidth={1.5} aria-hidden="true" />
           Inspect 3-Agent Evidence
         </button>
         <button type="button" className="btn btn-sm" onClick={onSaveSession}>
-          <Save size={14} aria-hidden="true" />
+          <Save size={14} strokeWidth={1.5} aria-hidden="true" />
           Save Session
         </button>
         <button type="button" className="btn btn-sm" onClick={handleExportCsv}>
-          <Download size={14} aria-hidden="true" />
+          <Download size={14} strokeWidth={1.5} aria-hidden="true" />
           Export CSV
         </button>
         <button type="button" className="btn btn-sm" onClick={handleExportJson}>
-          <Download size={14} aria-hidden="true" />
+          <Download size={14} strokeWidth={1.5} aria-hidden="true" />
           Export JSON
         </button>
         <button
@@ -124,7 +124,7 @@ export function PlanActionsBar({
           onClick={onApprove}
           disabled={approvalStatus === 'approved'}
         >
-          <Check size={14} aria-hidden="true" />
+          <Check size={14} strokeWidth={1.5} aria-hidden="true" />
           {approvalStatus === 'approved' ? 'Approved' : 'Approve Plan'}
         </button>
       </div>

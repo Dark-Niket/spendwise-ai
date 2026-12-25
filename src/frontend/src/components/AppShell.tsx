@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ShieldCheck, Sparkles } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 
 interface AppShellProps {
   isMockMode: boolean;
@@ -14,6 +14,8 @@ export function AppShell({
   apiStatusLabel,
   children,
 }: AppShellProps) {
+  const isOnline = apiStatusLabel === 'Backend Online';
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -23,19 +25,28 @@ export function AppShell({
               SW
             </div>
             <div>
-              <h1 className="brand-title">SpendWise AI</h1>
-              <p className="brand-subtitle">Creator Campaign Planning Copilot</p>
+              <h1 className="brand-title">SpendWise</h1>
+              <p className="brand-subtitle">Creator Campaign Strategist</p>
             </div>
           </div>
 
           <div className="header-meta">
-            <span className="badge badge-indigo" title="Backend connection status">
-              <Sparkles size={13} aria-hidden="true" />
+            <span className="status-inline" title="Backend connection status">
+              <span
+                className={`status-dot ${
+                  isMockMode
+                    ? 'status-dot-warning'
+                    : isOnline
+                      ? 'status-dot-success'
+                      : 'status-dot-danger'
+                }`}
+                aria-hidden="true"
+              />
               {apiStatusLabel}
             </span>
             <button
               type="button"
-              className={`btn btn-sm ${isMockMode ? 'badge-warning' : ''}`}
+              className="btn btn-sm"
               onClick={onToggleMockMode}
               aria-pressed={isMockMode}
               title="Switch between live FastAPI backend and isolated mock fixtures"
@@ -50,11 +61,12 @@ export function AppShell({
 
       <footer className="app-footer">
         <div className="app-footer-inner">
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <ShieldCheck size={14} aria-hidden="true" />
-            Creator IDs are masked. Creator fees are simulated. Historical outcomes are crawl-time snapshots, not guaranteed 30-day views.
+          <span className="status-inline">
+            <ShieldCheck size={14} strokeWidth={1.5} aria-hidden="true" />
+            Creator IDs are masked. Creator fees are simulated. Historical outcomes are crawl-time
+            snapshots, not guaranteed 30-day views.
           </span>
-          <span>EnCode IIT Guwahati × Live2.ai — Spend It Right</span>
+          <span className="mono">EnCode IIT Guwahati × Live2.ai</span>
         </div>
       </footer>
     </div>

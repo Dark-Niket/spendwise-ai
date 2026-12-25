@@ -16,8 +16,6 @@ interface BudgetAllocationChartProps {
   budget: BudgetSummary;
 }
 
-const CHART_COLORS = ['#6366f1', '#3b82f6', '#22d3ee', '#38bdf8', '#818cf8', '#0ea5e9', '#60a5fa'];
-
 export function BudgetAllocationChart({
   recommendations,
   budget,
@@ -26,78 +24,63 @@ export function BudgetAllocationChart({
     ...recommendations.map((rec, index) => ({
       name: rec.masked_creator_id,
       amount: rec.allocation_inr,
-      share:
-        budget.requested_inr > 0
-          ? Math.round((rec.allocation_inr / budget.requested_inr) * 100)
-          : 0,
-      color: CHART_COLORS[index % CHART_COLORS.length],
+      color: index === 0 ? '#3b82f6' : '#475569',
     })),
     ...(budget.remaining_inr > 0
       ? [
           {
-            name: 'Unallocated Buffer',
+            name: 'Buffer',
             amount: budget.remaining_inr,
-            share:
-              budget.requested_inr > 0
-                ? Math.round((budget.remaining_inr / budget.requested_inr) * 100)
-                : 0,
-            color: '#475569',
+            color: '#272c35',
           },
         ]
       : []),
   ];
 
   return (
-    <section className="card" aria-labelledby="budget-chart-heading">
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '12px',
-          flexWrap: 'wrap',
-          marginBottom: '12px',
-        }}
-      >
+    <section className="surface" aria-labelledby="budget-chart-heading">
+      <div className="section-header">
         <div>
-          <h3 id="budget-chart-heading" className="section-title" style={{ marginBottom: '2px' }}>
-            Budget Allocation Breakdown
+          <h3 id="budget-chart-heading" className="section-title">
+            Budget allocation breakdown
           </h3>
           <p className="section-subtitle">
             Simulated creator fee allocation across shortlisted masked creators
           </p>
         </div>
-        <span className="badge badge-cyan mono">
+        <span className="meta-tag mono">
           {formatInr(budget.allocated_inr)} / {formatInr(budget.requested_inr)}
         </span>
       </div>
 
-      <div style={{ width: '100%', height: 240 }}>
+      <div style={{ width: '100%', height: 260 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 10, right: 16, left: 10, bottom: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.14)" />
+          <BarChart data={data} margin={{ top: 8, right: 12, left: 4, bottom: 8 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(241, 243, 245, 0.06)" vertical={false} />
             <XAxis
               dataKey="name"
-              tick={{ fill: '#94a3b8', fontSize: 12 }}
-              axisLine={{ stroke: 'rgba(148, 163, 184, 0.24)' }}
+              tick={{ fill: '#788292', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
+              axisLine={{ stroke: 'rgba(241, 243, 245, 0.1)' }}
+              tickLine={false}
             />
             <YAxis
-              tick={{ fill: '#94a3b8', fontSize: 12 }}
-              axisLine={{ stroke: 'rgba(148, 163, 184, 0.24)' }}
+              tick={{ fill: '#788292', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
+              axisLine={false}
+              tickLine={false}
               tickFormatter={(value: number) => `₹${Math.round(value / 1000)}k`}
             />
             <Tooltip
-              cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
+              cursor={{ fill: 'rgba(241, 243, 245, 0.04)' }}
               contentStyle={{
-                background: '#0d1426',
-                border: '1px solid rgba(148, 163, 184, 0.28)',
-                borderRadius: '10px',
-                color: '#f1f5f9',
-                fontSize: '13px',
+                background: '#11141a',
+                border: '1px solid rgba(241, 243, 245, 0.14)',
+                borderRadius: '8px',
+                color: '#f1f3f5',
+                fontSize: '12px',
               }}
-              formatter={(value: number) => [formatInr(value), 'Simulated Allocation']}
+              formatter={(value: number) => [formatInr(value), 'Simulated allocation']}
             />
-            <Bar dataKey="amount" radius={[6, 6, 0, 0]}>
+            <Bar dataKey="amount" radius={[4, 4, 0, 0]} maxBarSize={44}>
               {data.map((entry) => (
                 <Cell key={entry.name} fill={entry.color} />
               ))}
