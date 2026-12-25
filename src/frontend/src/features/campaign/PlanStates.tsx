@@ -2,7 +2,7 @@ import { AlertTriangle, RefreshCw } from 'lucide-react';
 
 export function EmptyPlanState() {
   return (
-    <section className="surface" aria-label="Empty campaign state">
+    <section className="section-rule" aria-label="Empty campaign state">
       <div className="section-header" style={{ marginBottom: '12px' }}>
         <div>
           <h3 className="section-title">How SpendWise Plans Your Campaign</h3>
@@ -53,7 +53,7 @@ export function EmptyPlanState() {
 
 export function LoadingPlanState() {
   return (
-    <section className="surface" aria-live="polite" aria-busy="true">
+    <section className="section-rule" aria-live="polite" aria-busy="true">
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <RefreshCw
           size={16}

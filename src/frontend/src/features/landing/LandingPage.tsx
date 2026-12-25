@@ -56,7 +56,6 @@ export function LandingPage({ onOpenWorkspace }: LandingPageProps) {
     }
 
     const ctx = gsap.context(() => {
-      // Hero entrance (composite-only: transform + opacity)
       gsap.from('.gsap-hero', {
         y: 18,
         opacity: 0,
@@ -85,11 +84,10 @@ export function LandingPage({ onOpenWorkspace }: LandingPageProps) {
         clearProps: 'transform',
       });
 
-      // Scroll-triggered sections (subtle lift + fade, never leaving sections blank)
       gsap.utils.toArray<HTMLElement>('.gsap-reveal').forEach((el) => {
         gsap.from(el, {
           y: 18,
-          opacity: 0.2,
+          opacity: 0.25,
           duration: 0.55,
           ease: 'power2.out',
           clearProps: 'transform,opacity',
@@ -116,7 +114,8 @@ export function LandingPage({ onOpenWorkspace }: LandingPageProps) {
           </div>
 
           <h2 id="landing-hero-title" className="hero-title gsap-hero">
-            Creator budgets, allocated with evidence.
+            Creator budgets, allocated{' '}
+            <span className="editorial-italic">with evidence.</span>
           </h2>
 
           <p className="hero-lead gsap-hero">
@@ -160,7 +159,7 @@ export function LandingPage({ onOpenWorkspace }: LandingPageProps) {
           </div>
         </div>
 
-        {/* Product Preview Frame */}
+        {/* Singular Framed Visual Moment */}
         <div
           className="hero-preview-frame gsap-preview-frame"
           aria-label="Sample campaign allocation preview"
@@ -187,7 +186,7 @@ export function LandingPage({ onOpenWorkspace }: LandingPageProps) {
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                   Allocated Portfolio
                 </div>
-                <div className="mono" style={{ fontSize: '22px', fontWeight: 600 }}>
+                <div className="mono" style={{ fontSize: '24px', fontWeight: 500 }}>
                   ₹9,60,000
                 </div>
               </div>
@@ -235,10 +234,13 @@ export function LandingPage({ onOpenWorkspace }: LandingPageProps) {
                   </div>
 
                   <div style={{ textAlign: 'right' }}>
-                    <div className="mono" style={{ fontSize: '13px', fontWeight: 600 }}>
+                    <div className="mono" style={{ fontSize: '13px', fontWeight: 500 }}>
                       {row.alloc}
                     </div>
-                    <div className="status-inline" style={{ justifyContent: 'flex-end', fontSize: '11px' }}>
+                    <div
+                      className="status-inline"
+                      style={{ justifyContent: 'flex-end', fontSize: '11px' }}
+                    >
                       <span className={`status-dot ${row.riskClass}`} aria-hidden="true" />
                       <span className="mono">{row.posts}</span>
                     </div>
@@ -247,7 +249,7 @@ export function LandingPage({ onOpenWorkspace }: LandingPageProps) {
               ))}
             </div>
 
-            <div className="notice-bar" style={{ fontSize: '11px' }}>
+            <div className="notice-line" style={{ fontSize: '11px' }}>
               <span>
                 <strong style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
                   Sample layout:{' '}
@@ -260,12 +262,17 @@ export function LandingPage({ onOpenWorkspace }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Three Specialist Agents */}
-      <section id="architecture" className="surface gsap-reveal" aria-labelledby="agents-heading">
-        <div className="section-header" style={{ marginBottom: '12px' }}>
+      {/* Open Editorial Section: Three Specialist Agents */}
+      <section
+        id="architecture"
+        className="section-rule gsap-reveal"
+        aria-labelledby="agents-heading"
+      >
+        <div className="section-header" style={{ marginBottom: '16px' }}>
           <div>
-            <h3 id="agents-heading" className="section-title">
-              Three specialist agents, one reconciled decision
+            <h3 id="agents-heading" className="editorial-heading">
+              Three specialist agents,{' '}
+              <span className="editorial-italic">one reconciled decision</span>
             </h3>
             <p className="section-subtitle">
               Each agent produces structured evidence independently before the deterministic
@@ -312,11 +319,11 @@ export function LandingPage({ onOpenWorkspace }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Workflow Steps */}
-      <section id="workflow" className="gsap-reveal" aria-labelledby="workflow-heading">
+      {/* Open Editorial Section: Workflow Steps */}
+      <section id="workflow" className="section-rule gsap-reveal" aria-labelledby="workflow-heading">
         <div className="section-header">
           <div>
-            <h3 id="workflow-heading" className="section-title">
+            <h3 id="workflow-heading" className="editorial-heading">
               From plain-language brief to revisable allocation
             </h3>
             <p className="section-subtitle">
@@ -361,14 +368,18 @@ export function LandingPage({ onOpenWorkspace }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Methodology & Responsible Use */}
-      <section id="methodology" className="surface gsap-reveal" aria-labelledby="methodology-heading">
+      {/* Open Editorial Section: Methodology & Responsible Use */}
+      <section
+        id="methodology"
+        className="section-rule gsap-reveal"
+        aria-labelledby="methodology-heading"
+      >
         <div className="methodology-split">
           <div>
-            <h3 id="methodology-heading" className="section-title">
+            <h3 id="methodology-heading" className="editorial-heading">
               Honest uncertainty &amp; responsible defaults
             </h3>
-            <p className="section-subtitle" style={{ marginTop: '6px', lineHeight: 1.6 }}>
+            <p className="section-subtitle" style={{ marginTop: '8px', lineHeight: 1.65 }}>
               Historical dataset outcomes are crawl-time snapshots, not post-age-standardized
               30-day outcomes. SpendWise labels every simulated fee, masks all creator identifiers,
               and separates model evidence from LLM-assisted explanation.
@@ -376,12 +387,12 @@ export function LandingPage({ onOpenWorkspace }: LandingPageProps) {
           </div>
 
           <div
-            className="surface-recessed"
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '12px',
-              justifyContent: 'space-between',
+              gap: '14px',
+              borderLeft: '1px solid var(--border-hairline)',
+              paddingLeft: '24px',
             }}
           >
             <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>

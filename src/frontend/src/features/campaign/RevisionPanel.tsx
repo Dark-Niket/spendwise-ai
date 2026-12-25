@@ -41,7 +41,7 @@ export function RevisionPanel({
   const revision = plan.revision;
 
   return (
-    <section className="surface" aria-labelledby="revision-panel-heading">
+    <section className="section-rule" aria-labelledby="revision-panel-heading">
       <div className="section-header">
         <div>
           <h3 id="revision-panel-heading" className="section-title">
@@ -98,9 +98,12 @@ export function RevisionPanel({
 
       {revision && (
         <div
-          className="surface-recessed"
           aria-label="Before and after plan comparison"
-          style={{ marginTop: '16px' }}
+          style={{
+            marginTop: '20px',
+            paddingLeft: '16px',
+            borderLeft: '2px solid var(--accent)',
+          }}
         >
           <div
             style={{
@@ -109,7 +112,7 @@ export function RevisionPanel({
               alignItems: 'center',
               gap: '12px',
               flexWrap: 'wrap',
-              marginBottom: '10px',
+              marginBottom: '8px',
             }}
           >
             <span className="status-inline" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>

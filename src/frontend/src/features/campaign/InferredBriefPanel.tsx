@@ -7,15 +7,14 @@ interface InferredBriefPanelProps {
 
 export function InferredBriefPanel({ summary }: InferredBriefPanelProps) {
   return (
-    <section className="surface surface-compact" aria-label="Inferred campaign summary">
+    <section aria-label="Inferred campaign summary" style={{ display: 'grid', gap: '10px' }}>
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: '16px',
           flexWrap: 'wrap',
-          fontSize: '13px',
-          marginBottom: summary.assumptions.length > 0 ? '12px' : 0,
+          fontSize: '14px',
         }}
       >
         <span>
@@ -39,7 +38,7 @@ export function InferredBriefPanel({ summary }: InferredBriefPanelProps) {
       </div>
 
       {summary.assumptions.length > 0 && (
-        <div className="notice-bar">
+        <div className="notice-line">
           <Info
             size={15}
             strokeWidth={1.5}

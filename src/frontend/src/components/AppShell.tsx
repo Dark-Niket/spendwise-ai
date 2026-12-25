@@ -2,10 +2,20 @@ import type { ReactNode } from 'react';
 import { ShieldCheck } from 'lucide-react';
 
 export type ActiveView = 'landing' | 'workspace';
+export type ThemeId = 'dark-graphite' | 'dark-ink' | 'light-paper' | 'light-swiss';
+
+export const THEME_OPTIONS: { id: ThemeId; label: string }[] = [
+  { id: 'dark-graphite', label: 'Dark · Graphite' },
+  { id: 'dark-ink', label: 'Dark · Midnight Ink' },
+  { id: 'light-paper', label: 'Light · Editorial Paper' },
+  { id: 'light-swiss', label: 'Light · Swiss Studio' },
+];
 
 interface AppShellProps {
   activeView: ActiveView;
   onChangeView: (view: ActiveView) => void;
+  theme: ThemeId;
+  onChangeTheme: (theme: ThemeId) => void;
   isMockMode: boolean;
   onToggleMockMode: () => void;
   apiStatusLabel: string;
@@ -15,6 +25,8 @@ interface AppShellProps {
 export function AppShell({
   activeView,
   onChangeView,
+  theme,
+  onChangeTheme,
   isMockMode,
   onToggleMockMode,
   apiStatusLabel,
@@ -58,6 +70,23 @@ export function AppShell({
           </div>
 
           <div className="header-meta">
+            <label htmlFor="theme-selector" className="sr-only">
+              Color theme
+            </label>
+            <select
+              id="theme-selector"
+              className="theme-select"
+              value={theme}
+              onChange={(e) => onChangeTheme(e.target.value as ThemeId)}
+              aria-label="Color theme"
+            >
+              {THEME_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+
             <span className="status-inline" title="Backend connection status">
               <span
                 className={`status-dot ${
@@ -71,6 +100,7 @@ export function AppShell({
               />
               {apiStatusLabel}
             </span>
+
             <button
               type="button"
               className="btn btn-sm"

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppShell, type ActiveView } from './components/AppShell';
+import { AppShell, type ActiveView, type ThemeId } from './components/AppShell';
 import { AgentEvidenceDrawer } from './features/campaign/AgentEvidenceDrawer';
 import { BriefComposer } from './features/campaign/BriefComposer';
 import { BudgetAllocationChart } from './features/campaign/BudgetAllocationChart';
@@ -24,9 +24,18 @@ import type {
 } from './types/api';
 
 const STORAGE_KEY = 'spendwise_saved_session_v1';
+const THEME_STORAGE_KEY = 'spendwise_theme_v1';
 
 export function App() {
   const [activeView, setActiveView] = useState<ActiveView>('landing');
+  const [theme, setTheme] = useState<ThemeId>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemeId | null;
+      return saved ?? 'dark-graphite';
+    } catch {
+      return 'dark-graphite';
+    }
+  });
   const [isMockMode, setIsMockMode] = useState(false);
   const [apiStatusLabel, setApiStatusLabel] = useState('Checking API…');
   const [lastRequest, setLastRequest] = useState<PlanRequest | null>(null);
@@ -45,6 +54,15 @@ export function App() {
       return false;
     }
   });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
 
   useEffect(() => {
     let active = true;
@@ -175,6 +193,8 @@ export function App() {
     <AppShell
       activeView={activeView}
       onChangeView={setActiveView}
+      theme={theme}
+      onChangeTheme={setTheme}
       isMockMode={isMockMode}
       onToggleMockMode={() => setIsMockMode((prev) => !prev)}
       apiStatusLabel={isMockMode ? 'Mock Fixture Mode' : apiStatusLabel}

@@ -56,7 +56,7 @@ export function CreatorCard({
         </div>
 
         <div style={{ textAlign: 'right' }}>
-          <div className="mono" style={{ fontSize: '17px', fontWeight: 600, color: 'var(--text-primary)' }}>
+          <div className="mono" style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)' }}>
             {formatInr(creator.allocation_inr)}
           </div>
           <div className="mono" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -67,10 +67,7 @@ export function CreatorCard({
       </div>
 
       {/* Predicted views interval with visual range bar */}
-      <div
-        className="surface-recessed"
-        style={{ padding: '10px 12px', marginBottom: '12px' }}
-      >
+      <div style={{ marginBottom: '12px' }}>
         <div
           style={{
             display: 'flex',
@@ -99,7 +96,7 @@ export function CreatorCard({
       </div>
 
       {/* Selection rationale & audit reason */}
-      <div style={{ display: 'grid', gap: '6px', fontSize: '13px', marginBottom: '10px' }}>
+      <div style={{ display: 'grid', gap: '4px', fontSize: '13px', marginBottom: '8px' }}>
         {creator.why_selected.length > 0 && (
           <div style={{ color: 'var(--text-secondary)' }}>
             <strong style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Why selected: </strong>

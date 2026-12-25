@@ -74,7 +74,6 @@ export function PlanActionsBar({
 
   return (
     <section
-      className="surface surface-compact"
       aria-label="Plan actions"
       style={{
         display: 'flex',
@@ -82,6 +81,8 @@ export function PlanActionsBar({
         alignItems: 'center',
         gap: '12px',
         flexWrap: 'wrap',
+        paddingBottom: '12px',
+        borderBottom: '1px solid var(--border-hairline)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>

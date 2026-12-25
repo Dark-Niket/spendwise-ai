@@ -11,7 +11,7 @@ export function DecisionExplanationPanel({
   dataNotice,
 }: DecisionExplanationPanelProps) {
   return (
-    <section className="surface" aria-labelledby="decision-explanation-heading">
+    <section className="section-rule" aria-labelledby="decision-explanation-heading">
       <div className="section-header" style={{ marginBottom: '12px' }}>
         <div>
           <h3 id="decision-explanation-heading" className="section-title">
@@ -63,7 +63,7 @@ export function DecisionExplanationPanel({
       </div>
 
       {dataNotice.length > 0 && (
-        <div className="notice-bar" style={{ marginTop: '16px' }}>
+        <div className="notice-line" style={{ marginTop: '20px' }}>
           <AlertCircle
             size={15}
             strokeWidth={1.5}

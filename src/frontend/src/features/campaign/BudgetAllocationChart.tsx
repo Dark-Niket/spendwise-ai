@@ -24,14 +24,14 @@ export function BudgetAllocationChart({
     ...recommendations.map((rec, index) => ({
       name: rec.masked_creator_id,
       amount: rec.allocation_inr,
-      color: index === 0 ? '#3b82f6' : '#475569',
+      color: index === 0 ? 'var(--accent)' : 'var(--chart-bar-muted)',
     })),
     ...(budget.remaining_inr > 0
       ? [
           {
             name: 'Buffer',
             amount: budget.remaining_inr,
-            color: '#272c35',
+            color: 'var(--chart-bar-buffer)',
           },
         ]
       : []),
@@ -56,26 +56,26 @@ export function BudgetAllocationChart({
       <div style={{ width: '100%', height: 260 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 12, left: 4, bottom: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(241, 243, 245, 0.06)" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border-hairline)" vertical={false} />
             <XAxis
               dataKey="name"
-              tick={{ fill: '#788292', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
-              axisLine={{ stroke: 'rgba(241, 243, 245, 0.1)' }}
+              tick={{ fill: 'var(--text-muted)', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
+              axisLine={{ stroke: 'var(--border-default)' }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: '#788292', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
+              tick={{ fill: 'var(--text-muted)', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(value: number) => `₹${Math.round(value / 1000)}k`}
             />
             <Tooltip
-              cursor={{ fill: 'rgba(241, 243, 245, 0.04)' }}
+              cursor={{ fill: 'var(--accent-soft)' }}
               contentStyle={{
-                background: '#11141a',
-                border: '1px solid rgba(241, 243, 245, 0.14)',
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-default)',
                 borderRadius: '8px',
-                color: '#f1f3f5',
+                color: 'var(--text-primary)',
                 fontSize: '12px',
               }}
               formatter={(value: number) => [formatInr(value), 'Simulated allocation']}
