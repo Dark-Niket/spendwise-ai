@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated data / logs
+*.log
+data/processed/*
+!data/processed/.gitkeep
+reports/generated/*
+!reports/generated/.gitkeep
+
+# Model artifacts may be tracked only if small and permitted
+*.pkl
+*.joblib
+*.onnx
+models/*
+!models/.gitkeep
+
+# Do not publish supplied datasets/problem statement until license and redistribution rights are verified
+data/raw/*.csv.gz
+data/EnCode_IIT_Guwahati_problem_statement.pdf
