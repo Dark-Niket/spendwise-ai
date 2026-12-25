@@ -58,6 +58,10 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 cd src/frontend
 npm install
 npm run dev
+# Verify frontend tests, types, and production build:
+npm test
+npm run typecheck
+npm run build
 ```
 
 Expected local URLs: frontend `http://localhost:5173`, API `http://127.0.0.1:8000`, API docs `/docs`.
