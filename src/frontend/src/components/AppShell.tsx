@@ -36,6 +36,18 @@ export function AppShell({
 
   return (
     <div className="app-shell">
+      <div className="top-promo-strip">
+        <div className="top-promo-inner">
+          <span>
+            A calibrated budget starts with evidence.{' '}
+            <strong style={{ color: 'var(--accent-text)', fontWeight: 600 }}>
+              3-Agent Allocation Engine
+            </strong>
+          </span>
+          <span className="mono">Interactive planner · Simulated creator fees</span>
+        </div>
+      </div>
+
       <header className="app-header">
         <div className="app-header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: '24px', flexWrap: 'wrap' }}>
@@ -49,10 +61,10 @@ export function AppShell({
               </div>
             </div>
 
-            <nav aria-label="Primary navigation" style={{ display: 'flex', gap: '4px' }}>
+            <nav aria-label="Primary navigation" style={{ display: 'flex', gap: '6px' }}>
               <button
                 type="button"
-                className={`btn btn-sm ${activeView === 'landing' ? '' : 'btn-ghost'}`}
+                className={`btn btn-sm ${activeView === 'landing' ? 'nav-pill-active' : 'btn-ghost'}`}
                 onClick={() => onChangeView('landing')}
                 aria-current={activeView === 'landing' ? 'page' : undefined}
               >
@@ -60,7 +72,7 @@ export function AppShell({
               </button>
               <button
                 type="button"
-                className={`btn btn-sm ${activeView === 'workspace' ? '' : 'btn-ghost'}`}
+                className={`btn btn-sm ${activeView === 'workspace' ? 'nav-pill-active' : 'btn-ghost'}`}
                 onClick={() => onChangeView('workspace')}
                 aria-current={activeView === 'workspace' ? 'page' : undefined}
               >
@@ -124,6 +136,9 @@ export function AppShell({
             snapshots, not guaranteed 30-day views.
           </span>
           <span className="mono">EnCode IIT Guwahati × Live2.ai</span>
+        </div>
+        <div className="footer-watermark" aria-hidden="true">
+          stay calibrated, spend wise.
         </div>
       </footer>
     </div>

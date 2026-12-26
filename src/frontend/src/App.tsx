@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AppShell, type ActiveView, type ThemeId } from './components/AppShell';
+import { CursorEffects } from './components/CursorEffects';
+import { WorkspacePortfolio3D } from './components/three/WorkspacePortfolio3D';
 import { AgentEvidenceDrawer } from './features/campaign/AgentEvidenceDrawer';
 import { BriefComposer } from './features/campaign/BriefComposer';
 import { BudgetAllocationChart } from './features/campaign/BudgetAllocationChart';
@@ -26,14 +30,18 @@ import type {
 const STORAGE_KEY = 'spendwise_saved_session_v1';
 const THEME_STORAGE_KEY = 'spendwise_theme_v1';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export function App() {
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const [workspaceScroll, setWorkspaceScroll] = useState(0);
   const [activeView, setActiveView] = useState<ActiveView>('landing');
   const [theme, setTheme] = useState<ThemeId>(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemeId | null;
-      return saved ?? 'dark-graphite';
+      return saved ?? 'light-paper';
     } catch {
-      return 'dark-graphite';
+      return 'light-paper';
     }
   });
   const [isMockMode, setIsMockMode] = useState(false);
@@ -189,6 +197,44 @@ export function App() {
     }
   };
 
+  useEffect(() => {
+    if (activeView !== 'workspace' || !workspaceRef.current) return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: workspaceRef.current,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.12,
+        onUpdate: (self) => setWorkspaceScroll(self.progress),
+      });
+
+      gsap.utils.toArray<HTMLElement>('.ws-reveal').forEach((el) => {
+        gsap.from(el, {
+          y: 20,
+          opacity: 0.25,
+          duration: 0.5,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 92%',
+            once: true,
+          },
+        });
+      });
+    }, workspaceRef);
+
+    return () => ctx.revert();
+  }, [activeView, plan]);
+
   return (
     <AppShell
       activeView={activeView}
@@ -199,10 +245,28 @@ export function App() {
       onToggleMockMode={() => setIsMockMode((prev) => !prev)}
       apiStatusLabel={isMockMode ? 'Mock Fixture Mode' : apiStatusLabel}
     >
+      <CursorEffects />
       {activeView === 'landing' ? (
-        <LandingPage onOpenWorkspace={handleOpenFromLanding} />
+        <LandingPage onOpenWorkspace={handleOpenFromLanding} theme={theme} />
       ) : (
-        <>
+        <div ref={workspaceRef} className="workspace-stack">
+          <div className="workspace-hero-banner">
+            <div>
+              <div className="hero-eyebrow" style={{ marginBottom: '6px' }}>
+                <span className="status-dot status-dot-accent" aria-hidden="true" />
+                Campaign Allocation Studio
+              </div>
+              <h2 className="editorial-heading" style={{ fontSize: 'clamp(22px, 2.5vw, 30px)' }}>
+                Plan, challenge, and{' '}
+                <span className="editorial-italic">calibrate your mix.</span>
+              </h2>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <span className="meta-tag meta-tag-success">Calibrated Quantiles</span>
+              <span className="meta-tag meta-tag-warning">Simulated Fees</span>
+            </div>
+          </div>
+
           <BriefComposer
             isLoading={isLoading}
             hasSavedSession={hasSavedSession}
@@ -226,24 +290,38 @@ export function App() {
 
           {!isLoading && plan && (
             <>
-              <PlanActionsBar
-                plan={plan}
-                approvalStatus={approvalStatus}
-                onApprove={() => setApprovalStatus('approved')}
-                onSaveSession={handleSaveSession}
-                onOpenEvidence={() => setIsEvidenceOpen(true)}
-              />
+              <div className="ws-reveal">
+                <PlanActionsBar
+                  plan={plan}
+                  approvalStatus={approvalStatus}
+                  onApprove={() => setApprovalStatus('approved')}
+                  onSaveSession={handleSaveSession}
+                  onOpenEvidence={() => setIsEvidenceOpen(true)}
+                />
+              </div>
 
-              <InferredBriefPanel summary={plan.brief_summary} />
+              <div className="ws-reveal">
+                <InferredBriefPanel summary={plan.brief_summary} />
+              </div>
 
-              <BudgetSummaryBar
-                budget={plan.budget}
-                recommendations={plan.recommendations}
-                comparison={plan.comparison}
-                isMock={isMockMode}
-              />
+              <div className="ws-reveal">
+                <BudgetSummaryBar
+                  budget={plan.budget}
+                  recommendations={plan.recommendations}
+                  comparison={plan.comparison}
+                  isMock={isMockMode}
+                />
+              </div>
 
-              <div className="plan-grid">
+              <div className="ws-reveal">
+                <WorkspacePortfolio3D
+                  theme={theme}
+                  recommendations={plan.recommendations}
+                  scrollProgress={workspaceScroll}
+                />
+              </div>
+
+              <div className="plan-grid ws-reveal">
                 <section aria-labelledby="creator-allocations-heading">
                   <div className="section-header" style={{ marginBottom: '12px' }}>
                     <div>
@@ -288,18 +366,22 @@ export function App() {
                 </div>
               </div>
 
-              <DecisionExplanationPanel
-                explanation={plan.decision_explanation}
-                dataNotice={plan.data_notice}
-              />
+              <div className="ws-reveal">
+                <DecisionExplanationPanel
+                  explanation={plan.decision_explanation}
+                  dataNotice={plan.data_notice}
+                />
+              </div>
 
-              <RevisionPanel
-                plan={plan}
-                previousPlan={previousPlan}
-                draftInstruction={draftRevision}
-                isRevising={isRevising}
-                onRevise={(inst) => void handleRevise(inst)}
-              />
+              <div className="ws-reveal">
+                <RevisionPanel
+                  plan={plan}
+                  previousPlan={previousPlan}
+                  draftInstruction={draftRevision}
+                  isRevising={isRevising}
+                  onRevise={(inst) => void handleRevise(inst)}
+                />
+              </div>
 
               <AgentEvidenceDrawer
                 isOpen={isEvidenceOpen}
@@ -309,7 +391,7 @@ export function App() {
               />
             </>
           )}
-        </>
+        </div>
       )}
     </AppShell>
   );
