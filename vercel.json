@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "cd src/frontend && npm ci && npm run build",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "models/*.joblib,src/backend/app/**,src/frontend/dist/**"
+    }
+  }
+}

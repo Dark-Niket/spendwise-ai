@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { AppShell, type ActiveView, type ThemeId } from './components/AppShell';
+import {
+  AppShell,
+  parseThemeId,
+  type ActiveView,
+  type ThemeId,
+} from './components/AppShell';
 import { CursorEffects } from './components/CursorEffects';
 import { WorkspacePortfolio3D } from './components/three/WorkspacePortfolio3D';
 import { AgentEvidenceDrawer } from './features/campaign/AgentEvidenceDrawer';
@@ -38,10 +43,14 @@ export function App() {
   const [activeView, setActiveView] = useState<ActiveView>('landing');
   const [theme, setTheme] = useState<ThemeId>(() => {
     try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemeId | null;
-      return saved ?? 'light-paper';
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved && (saved.startsWith('dark-') || saved.startsWith('light-'))) {
+        const parsed = parseThemeId(saved as ThemeId);
+        return `${parsed.mode}-${parsed.palette}`;
+      }
+      return 'light-terracotta';
     } catch {
-      return 'light-paper';
+      return 'light-terracotta';
     }
   });
   const [isMockMode, setIsMockMode] = useState(false);
@@ -64,7 +73,10 @@ export function App() {
   });
 
   useEffect(() => {
+    const { mode, palette } = parseThemeId(theme);
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-mode', mode);
+    document.documentElement.setAttribute('data-palette', palette);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -216,12 +228,39 @@ export function App() {
         onUpdate: (self) => setWorkspaceScroll(self.progress),
       });
 
+      gsap.from('.ws-enter', {
+        y: 18,
+        scale: 0.985,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+
+      gsap.utils.toArray<HTMLElement>('.ws-heading').forEach((el) => {
+        gsap.from(el, {
+          y: 22,
+          opacity: 0,
+          clipPath: 'inset(0 0 24% 0)',
+          duration: 0.68,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,clipPath',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 92%',
+            once: true,
+          },
+        });
+      });
+
       gsap.utils.toArray<HTMLElement>('.ws-reveal').forEach((el) => {
         gsap.from(el, {
-          y: 20,
-          opacity: 0.25,
-          duration: 0.5,
-          ease: 'power2.out',
+          y: 24,
+          scale: 0.985,
+          opacity: 0,
+          duration: 0.6,
+          ease: 'power3.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: el,
@@ -230,6 +269,38 @@ export function App() {
           },
         });
       });
+
+      if (plan) {
+        gsap.from('.creator-list .creator-card', {
+          y: 20,
+          scale: 0.98,
+          opacity: 0,
+          duration: 0.52,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.creator-list',
+            start: 'top 90%',
+            once: true,
+          },
+        });
+
+        gsap.from('.creator-list .range-fill', {
+          scaleX: 0,
+          transformOrigin: 'left center',
+          duration: 0.65,
+          stagger: 0.07,
+          delay: 0.15,
+          ease: 'power2.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: '.creator-list',
+            start: 'top 90%',
+            once: true,
+          },
+        });
+      }
     }, workspaceRef);
 
     return () => ctx.revert();
@@ -250,13 +321,16 @@ export function App() {
         <LandingPage onOpenWorkspace={handleOpenFromLanding} theme={theme} />
       ) : (
         <div ref={workspaceRef} className="workspace-stack">
-          <div className="workspace-hero-banner">
+          <div className="workspace-hero-banner liquid-glass-panel ws-enter">
             <div>
               <div className="hero-eyebrow" style={{ marginBottom: '6px' }}>
                 <span className="status-dot status-dot-accent" aria-hidden="true" />
                 Campaign Allocation Studio
               </div>
-              <h2 className="editorial-heading" style={{ fontSize: 'clamp(22px, 2.5vw, 30px)' }}>
+              <h2
+                className="editorial-heading ws-heading"
+                style={{ fontSize: 'clamp(22px, 2.5vw, 30px)' }}
+              >
                 Plan, challenge, and{' '}
                 <span className="editorial-italic">calibrate your mix.</span>
               </h2>
@@ -267,12 +341,14 @@ export function App() {
             </div>
           </div>
 
-          <BriefComposer
-            isLoading={isLoading}
-            hasSavedSession={hasSavedSession}
-            onSubmit={(req) => void runPlanRequest(req)}
-            onLoadSavedSession={handleLoadSavedSession}
-          />
+          <div className="ws-enter">
+            <BriefComposer
+              isLoading={isLoading}
+              hasSavedSession={hasSavedSession}
+              onSubmit={(req) => void runPlanRequest(req)}
+              onLoadSavedSession={handleLoadSavedSession}
+            />
+          </div>
 
           {errorMessage && (
             <ErrorPlanBanner
@@ -325,7 +401,7 @@ export function App() {
                 <section aria-labelledby="creator-allocations-heading">
                   <div className="section-header" style={{ marginBottom: '12px' }}>
                     <div>
-                      <h3 id="creator-allocations-heading" className="section-title">
+                      <h3 id="creator-allocations-heading" className="section-title ws-heading">
                         Recommended creator portfolio
                       </h3>
                       <p className="section-subtitle">

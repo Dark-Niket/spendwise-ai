@@ -1,0 +1,14 @@
+.venv/
+.git/
+.pytest_cache/
+__pycache__/
+*.pyc
+data/raw/
+data/EnCode_IIT_Guwahati_problem_statement.pdf
+src/frontend/node_modules/
+src/frontend/dist/
+src/backend/tests/
+src/backend/scripts/
+reports/
+tests/
+docs/

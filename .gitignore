@@ -33,11 +33,12 @@ reports/generated/*
 
 # Model artifacts may be tracked only if small and permitted
 *.pkl
-*.joblib
 *.onnx
 models/*
 !models/.gitkeep
+!models/*.joblib
 
 # Do not publish supplied datasets/problem statement until license and redistribution rights are verified
 data/raw/*.csv.gz
 data/EnCode_IIT_Guwahati_problem_statement.pdf
+.vercel

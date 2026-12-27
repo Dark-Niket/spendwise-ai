@@ -3,9 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Play, Sparkles } from 'lucide-react';
 import type { ThemeId } from '../../components/AppShell';
-import { HeroStageCanvas } from '../../components/three/HeroStageCanvas';
-import { AgentInspector3D } from '../../components/three/AgentInspector3D';
-import type { AgentModuleId } from '../../three/AgentModuleScene';
+import { MethodologyPipeline3D } from '../../components/three/MethodologyPipeline3D';
+import type { MethodologyStageIndex } from '../../three/MethodologyPipelineScene';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,36 +46,72 @@ const PREVIEW_ROWS = [
   },
 ];
 
-const AGENT_MODULES: {
-  id: AgentModuleId;
+interface MethodologyStage {
+  index: MethodologyStageIndex;
+  code: string;
   title: string;
-  dotClass: string;
-  subtitle: string;
-  description: string;
-}[] = [
+  headline: string;
+  summary: string;
+  bullets: string[];
+  artifact: string;
+}
+
+const METHODOLOGY_STAGES: MethodologyStage[] = [
   {
-    id: 'trend-scout',
-    title: 'Trend Scout',
-    dotClass: 'status-dot-accent',
-    subtitle: 'Module 01 · Signal Sweep Array',
-    description:
-      'Aggregates historical upload dates, categories, and normalized tags by week to measure recent-vs-prior momentum — explicitly stating when niche demand cannot be verified from historical data.',
+    index: 0,
+    code: '01 / BRIEF & GUARDRAILS',
+    title: 'Plain-Language Parser',
+    headline: 'Convert campaign intent & INR budget into explicit constraints',
+    summary:
+      'Your plain-language goal and budget are parsed deterministically into target categories, deliverable bounds, and exclusion rules—surfacing any inferred assumptions up front.',
+    bullets: [
+      'Validates positive INR budget and extracts category/audience keywords.',
+      'Applies per-creator max-share caps and minimum post deliverables.',
+      'Flags missing geography or timeline details as explicit assumptions.',
+    ],
+    artifact: 'Output: Structured PlanRequest + Guardrail Constraints',
   },
   {
-    id: 'influencer-intel',
-    title: 'Influencer Intel',
-    dotClass: 'status-dot-success',
-    subtitle: 'Module 02 · Quantile Inference Blade',
-    description:
-      'Trained on point-in-time historical creator features strictly prior to upload date, producing calibrated low–point–high crawl-snapshot intervals rather than naked point guesses.',
+    index: 1,
+    code: '02 / THREE SPECIALIST AGENTS',
+    title: 'Trend · Intel · Auditor',
+    headline: 'Score momentum, calibrated views, and suitability in parallel',
+    summary:
+      'Three independent agents evaluate every candidate creator using strict point-in-time historical data—never leaking post-upload crawl dates or likes.',
+    bullets: [
+      'Trend Scout: Compares recent 12-week vs. prior 12-week category/tag velocity.',
+      'Influencer Intel: HistGradientBoostingRegressor outputs 80% conformal intervals.',
+      'Campaign Auditor: Flags sparse history or category mismatch for human review.',
+    ],
+    artifact: 'Output: Calibrated Low–Point–High Intervals + Risk Signals',
   },
   {
-    id: 'campaign-auditor',
-    title: 'Campaign Auditor',
-    dotClass: 'status-dot-warning',
-    subtitle: 'Module 03 · Calibrated Audit Prism',
-    description:
-      'Checks historical consistency, sparse upload windows, and category suitability. Flags items for human review without accusing creators of manipulation.',
+    index: 2,
+    code: '03 / DETERMINISTIC SOLVER',
+    title: 'Constrained Optimizer',
+    headline: 'Allocate every rupee under diversification & fee bounds',
+    summary:
+      'A deterministic optimizer reconciles agent scores against simulated creator fees and max-share caps, comparing the resulting portfolio against a naive most-followed baseline.',
+    bullets: [
+      'Respects per-creator budget ceilings and minimum deliverable counts.',
+      'Retains unallocated buffer rather than forcing low-confidence spend.',
+      'Records "Why This Plan" and "What Was Given Up" trade-offs.',
+    ],
+    artifact: 'Output: Optimal Creator Mix + Baseline Comparison',
+  },
+  {
+    index: 3,
+    code: '04 / LIVE REVISION LOOP',
+    title: 'Explainable Portfolio',
+    headline: 'Challenge creators or cut budget with instant before/after diffs',
+    summary:
+      'Inspect the 3-agent evidence drawer for any creator, or type a natural-language revision such as "Cut the budget to ₹6,00,000" to recompute the plan live.',
+    bullets: [
+      'Shows side-by-side before/after INR and predicted outcome deltas.',
+      'Labels every creator fee as simulated and outcomes as crawl-snapshot proxies.',
+      'Supports draft approval and JSON export for team review.',
+    ],
+    artifact: 'Output: Approved Campaign Plan + Audit Trail',
   },
 ];
 
@@ -91,9 +126,7 @@ const TICKER_ITEMS = [
 
 export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const heroSectionRef = useRef<HTMLElement>(null);
-  const [heroScroll, setHeroScroll] = useState(0);
-  const [activeAgent, setActiveAgent] = useState<AgentModuleId>('trend-scout');
+  const [activeStage, setActiveStage] = useState<MethodologyStageIndex>(0);
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -134,28 +167,49 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
         clearProps: 'transform',
       });
 
-      if (heroSectionRef.current) {
-        ScrollTrigger.create({
-          trigger: heroSectionRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.15,
-          onUpdate: (self) => {
-            setHeroScroll(self.progress);
-          },
-        });
-      }
-
       gsap.utils.toArray<HTMLElement>('.gsap-reveal').forEach((el) => {
         gsap.from(el, {
-          y: 24,
-          opacity: 0.18,
-          duration: 0.6,
-          ease: 'power2.out',
+          y: 28,
+          opacity: 0,
+          duration: 0.68,
+          ease: 'power3.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: el,
             start: 'top 88%',
+            once: true,
+          },
+        });
+      });
+
+      gsap.utils.toArray<HTMLElement>('.gsap-scroll-heading').forEach((el) => {
+        gsap.from(el, {
+          y: 26,
+          opacity: 0,
+          clipPath: 'inset(0 0 24% 0)',
+          duration: 0.75,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,clipPath',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            once: true,
+          },
+        });
+      });
+
+      gsap.utils.toArray<HTMLElement>('.gsap-scroll-box').forEach((el, idx) => {
+        gsap.from(el, {
+          y: 26,
+          scale: 0.98,
+          opacity: 0,
+          duration: 0.65,
+          delay: (idx % 4) * 0.07,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 90%',
             once: true,
           },
         });
@@ -179,14 +233,12 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
     return () => ctx.revert();
   }, []);
 
+  const currentStage = METHODOLOGY_STAGES[activeStage];
+
   return (
     <div ref={rootRef} className="landing-root">
-      {/* CampusCrave-Inspired Editorial Hero Stage with Giant Wordmark + Live 3D Engine */}
-      <section
-        ref={heroSectionRef}
-        className="crave-hero"
-        aria-labelledby="landing-hero-title"
-      >
+      {/* Clean Liquid Glass Hero Stage (no unrelated 3D hardware props) */}
+      <section className="crave-hero" aria-labelledby="landing-hero-title">
         <div className="crave-hero-corners gsap-hero">
           <span>Good data. Great plans. Your campaign.</span>
           <span>Big reach. Zero guesswork.</span>
@@ -221,7 +273,12 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
                 onClick={() => onOpenWorkspace(false)}
               >
                 Open Campaign Workspace
-                <ArrowUpRight size={15} strokeWidth={1.75} className="btn-arrow" aria-hidden="true" />
+                <ArrowUpRight
+                  size={15}
+                  strokeWidth={1.75}
+                  className="btn-arrow"
+                  aria-hidden="true"
+                />
               </button>
               <button
                 type="button"
@@ -249,7 +306,7 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
             </div>
           </div>
 
-          {/* Interactive 3D Stage + Sample Ledger Preview */}
+          {/* Liquid Glass Sample Ledger Preview */}
           <div className="crave-hero-visual gsap-preview-frame">
             <div className="stamp-badge" aria-hidden="true">
               <span>Calibrated</span>
@@ -257,99 +314,97 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
               <span>Quantiles</span>
             </div>
 
-            <HeroStageCanvas theme={theme} scrollProgress={heroScroll} />
-
             <div
-              className="hero-preview-frame"
+              className="hero-preview-frame liquid-glass-panel"
               aria-label="Sample campaign allocation preview"
             >
-            <div className="preview-topbar">
-              <span className="status-inline">
-                <span className="status-dot status-dot-accent" aria-hidden="true" />
-                <span className="mono">Sunscreen · ₹10,00,000</span>
-              </span>
-              <span className="meta-tag meta-tag-warning">Simulated Fees</span>
-            </div>
-
-            <div className="preview-body">
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'baseline',
-                  gap: '12px',
-                  flexWrap: 'wrap',
-                }}
-              >
-                <div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                    Allocated Portfolio
-                  </div>
-                  <div className="mono" style={{ fontSize: '22px', fontWeight: 500 }}>
-                    ₹9,60,000
-                  </div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                    Buffer Retained
-                  </div>
-                  <div className="mono" style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
-                    ₹40,000
-                  </div>
-                </div>
+              <div className="preview-topbar">
+                <span className="status-inline">
+                  <span className="status-dot status-dot-accent" aria-hidden="true" />
+                  <span className="mono">Sunscreen · ₹10,00,000</span>
+                </span>
+                <span className="meta-tag meta-tag-warning">Simulated Fees</span>
               </div>
 
-              <div>
-                {PREVIEW_ROWS.map((row) => (
-                  <div key={row.id} className="preview-ledger-row">
-                    <div>
-                      <div className="mono" style={{ fontSize: '13px', fontWeight: 500 }}>
-                        {row.id}
-                      </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                        {row.category}
-                      </div>
+              <div className="preview-body">
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    gap: '12px',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                      Allocated Portfolio
                     </div>
-
-                    <div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          fontSize: '11px',
-                          color: 'var(--text-muted)',
-                        }}
-                      >
-                        <span>Snapshot interval</span>
-                        <span className="mono">{row.range}</span>
-                      </div>
-                      <div className="range-track" aria-hidden="true">
-                        <div
-                          className="range-fill gsap-range-bar"
-                          style={{ left: '0%', width: row.fillWidth }}
-                        />
-                        <div className="range-point" style={{ left: row.pointLeft }} />
-                      </div>
-                    </div>
-
-                    <div style={{ textAlign: 'right' }}>
-                      <div className="mono" style={{ fontSize: '13px', fontWeight: 500 }}>
-                        {row.alloc}
-                      </div>
-                      <div
-                        className="status-inline"
-                        style={{ justifyContent: 'flex-end', fontSize: '11px' }}
-                      >
-                        <span className={`status-dot ${row.riskClass}`} aria-hidden="true" />
-                        <span className="mono">{row.posts}</span>
-                      </div>
+                    <div className="mono" style={{ fontSize: '22px', fontWeight: 500 }}>
+                      ₹9,60,000
                     </div>
                   </div>
-                ))}
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                      Buffer Retained
+                    </div>
+                    <div className="mono" style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
+                      ₹40,000
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  {PREVIEW_ROWS.map((row) => (
+                    <div key={row.id} className="preview-ledger-row">
+                      <div>
+                        <div className="mono" style={{ fontSize: '13px', fontWeight: 500 }}>
+                          {row.id}
+                        </div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                          {row.category}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            fontSize: '11px',
+                            color: 'var(--text-muted)',
+                          }}
+                        >
+                          <span>Snapshot interval</span>
+                          <span className="mono">{row.range}</span>
+                        </div>
+                        <div className="range-track" aria-hidden="true">
+                          <div
+                            className="range-fill gsap-range-bar"
+                            style={{ left: '0%', width: row.fillWidth }}
+                          />
+                          <div className="range-point" style={{ left: row.pointLeft }} />
+                        </div>
+                      </div>
+
+                      <div style={{ textAlign: 'right' }}>
+                        <div className="mono" style={{ fontSize: '13px', fontWeight: 500 }}>
+                          {row.alloc}
+                        </div>
+                        <div
+                          className="status-inline"
+                          style={{ justifyContent: 'flex-end', fontSize: '11px' }}
+                        >
+                          <span className={`status-dot ${row.riskClass}`} aria-hidden="true" />
+                          <span className="mono">{row.posts}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
         </div>
       </section>
 
@@ -357,7 +412,10 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
       <div className="marigold-ticker" aria-hidden="true">
         <div className="marigold-ticker-track">
           {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
-            <span key={`${item}-${idx}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '28px' }}>
+            <span
+              key={`${item}-${idx}`}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '28px' }}
+            >
               <span>{item}</span>
               <span>✦</span>
             </span>
@@ -365,9 +423,9 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
         </div>
       </div>
 
-      {/* CampusCrave-Inspired Dual Bento Feature Cards */}
+      {/* Dual Liquid Glass Bento Feature Cards */}
       <section className="bento-two-col gsap-reveal" aria-label="Campaign planning highlights">
-        <article className="bento-card bento-card-peach">
+        <article className="bento-card bento-card-peach liquid-glass-panel gsap-scroll-box">
           <div>
             <span className="bento-pill-eyebrow">
               <span className="status-dot status-dot-accent" aria-hidden="true" />
@@ -382,9 +440,20 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
               crawl-snapshot intervals and explicit risk flags.
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              flexWrap: 'wrap',
+            }}
+          >
             <span className="mono" style={{ fontSize: '20px', fontWeight: 600 }}>
-              ₹9,60,000 <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--text-muted)' }}>allocated / ₹10L</span>
+              ₹9,60,000{' '}
+              <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--text-muted)' }}>
+                allocated / ₹10L
+              </span>
             </span>
             <button
               type="button"
@@ -392,12 +461,17 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
               onClick={() => onOpenWorkspace(true)}
             >
               Try Sample Plan
-              <ArrowUpRight size={14} strokeWidth={1.75} className="btn-arrow" aria-hidden="true" />
+              <ArrowUpRight
+                size={14}
+                strokeWidth={1.75}
+                className="btn-arrow"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </article>
 
-        <article className="bento-card bento-card-sage">
+        <article className="bento-card bento-card-sage liquid-glass-panel gsap-scroll-box">
           <div>
             <span className="bento-pill-eyebrow">
               <Sparkles size={11} strokeWidth={1.75} aria-hidden="true" />
@@ -412,7 +486,15 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
               with a structured before-and-after diff.
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              flexWrap: 'wrap',
+            }}
+          >
             <span className="meta-tag meta-tag-success">Deterministic Re-Optimizer</span>
             <button
               type="button"
@@ -420,60 +502,160 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
               onClick={() => onOpenWorkspace(false)}
             >
               Open Workspace
-              <ArrowUpRight size={14} strokeWidth={1.75} className="btn-arrow" aria-hidden="true" />
+              <ArrowUpRight
+                size={14}
+                strokeWidth={1.75}
+                className="btn-arrow"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </article>
       </section>
 
-      {/* Interactive 3D Agent Hardware Inspector */}
+      {/* Interactive Methodology Section: 4-Stage Schematic + 3D Pipeline + Written Breakdown */}
       <section
-        id="architecture"
+        id="methodology"
         className="section-rule gsap-reveal"
-        aria-labelledby="agents-heading"
+        aria-labelledby="methodology-heading"
       >
-        <div className="section-header" style={{ marginBottom: '16px' }}>
+        <div className="section-header" style={{ marginBottom: '20px' }}>
           <div>
-            <h3 id="agents-heading" className="editorial-heading">
-              Three specialist agents,{' '}
-              <span className="editorial-italic">one reconciled decision</span>
+            <div className="hero-eyebrow" style={{ marginBottom: '8px' }}>
+              <span className="status-dot status-dot-accent" aria-hidden="true" />
+              Methodology &amp; Decision Pipeline
+            </div>
+            <h3 id="methodology-heading" className="editorial-heading gsap-scroll-heading">
+              How SpendWise builds{' '}
+              <span className="editorial-italic">every allocation plan</span>
             </h3>
             <p className="section-subtitle">
-              Select any agent module to inspect its 3D hardware telemetry before the deterministic
-              optimizer allocates a single rupee.
+              Step through the 4-stage schematic below to inspect both the live 3D pipeline model
+              and the mathematical safeguards behind each rupee allocated.
             </p>
           </div>
         </div>
 
-        <div className="agent-inspector-grid">
-          <div className="agent-tabs-col" role="tablist" aria-label="Specialist agent 3D modules">
-            {AGENT_MODULES.map((agent) => {
-              const isSelected = activeAgent === agent.id;
-              return (
-                <button
-                  key={agent.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  className={`agent-tab-card ${isSelected ? 'is-active' : ''}`}
-                  onClick={() => setActiveAgent(agent.id)}
-                >
-                  <div className="status-inline" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                    <span className={`status-dot ${agent.dotClass}`} aria-hidden="true" />
-                    {agent.title}
-                  </div>
-                  <div className="mono" style={{ fontSize: '11px', color: 'var(--accent-text)', marginTop: '4px' }}>
-                    {agent.subtitle}
-                  </div>
-                  <p className="section-subtitle" style={{ marginTop: '8px', lineHeight: 1.55 }}>
-                    {agent.description}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
+        {/* Brief-to-Plan 4-Stage Interactive Schematic */}
+        <div
+          className="methodology-schematic-strip"
+          role="tablist"
+          aria-label="Methodology pipeline stages"
+        >
+          {METHODOLOGY_STAGES.map((stage) => {
+            const isSelected = activeStage === stage.index;
+            return (
+              <button
+                key={stage.code}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className={`methodology-stage-pill ${isSelected ? 'is-active' : ''}`}
+                onClick={() => setActiveStage(stage.index)}
+              >
+                <div className="mono" style={{ fontSize: '11px', color: 'var(--accent-text)' }}>
+                  {stage.code}
+                </div>
+                <div style={{ fontWeight: 600, fontSize: '15px', marginTop: '4px' }}>
+                  {stage.title}
+                </div>
+              </button>
+            );
+          })}
+        </div>
 
-          <AgentInspector3D agentId={activeAgent} theme={theme} />
+        {/* Interactive 3D Methodology Schematic + Stage Detail Card */}
+        <div className="methodology-interactive-grid gsap-scroll-box">
+          <MethodologyPipeline3D activeStage={activeStage} theme={theme} />
+
+          <article className="methodology-detail-card liquid-glass-panel" role="tabpanel">
+            <div>
+              <div className="mono" style={{ fontSize: '11px', color: 'var(--accent-text)' }}>
+                {currentStage.code}
+              </div>
+              <h4 style={{ margin: '8px 0 0', fontSize: '20px', fontWeight: 700 }}>
+                {currentStage.headline}
+              </h4>
+              <p className="section-subtitle" style={{ marginTop: '10px', lineHeight: 1.65 }}>
+                {currentStage.summary}
+              </p>
+
+              <ul
+                style={{
+                  margin: '16px 0 0',
+                  paddingLeft: '18px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                  color: 'var(--text-secondary)',
+                  fontSize: '13px',
+                }}
+              >
+                {currentStage.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div
+              style={{
+                borderTop: '1px solid var(--glass-border)',
+                paddingTop: '14px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <span className="mono" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                {currentStage.artifact}
+              </span>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={() => onOpenWorkspace(false)}
+              >
+                Test in Workspace
+                <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </div>
+          </article>
+        </div>
+
+        {/* Detailed Written Explanation */}
+        <div className="methodology-written-grid">
+          <article className="methodology-written-card liquid-glass-panel gsap-scroll-box">
+            <div className="mono" style={{ fontSize: '11px', color: 'var(--accent-text)' }}>
+              WRITTEN METHODOLOGY · DATA &amp; MODELING
+            </div>
+            <h4 style={{ margin: '8px 0 8px', fontSize: '16px', fontWeight: 600 }}>
+              Point-in-time historical training without leakage
+            </h4>
+            <p className="section-subtitle" style={{ lineHeight: 1.65 }}>
+              The Influencer Intel model is a <code>HistGradientBoostingRegressor</code> trained on a
+              chronological split of 232,003 historical posts across 498 creators. All features are
+              computed strictly prior to each upload date—excluding post-publication{' '}
+              <code>crawl_date</code> and <code>likes</code>—and wrapped with conformal 80%
+              prediction intervals calibrated by creator history depth.
+            </p>
+          </article>
+
+          <article className="methodology-written-card liquid-glass-panel gsap-scroll-box">
+            <div className="mono" style={{ fontSize: '11px', color: 'var(--accent-text)' }}>
+              WRITTEN METHODOLOGY · RESPONSIBLE DEFAULTS
+            </div>
+            <h4 style={{ margin: '8px 0 8px', fontSize: '16px', fontWeight: 600 }}>
+              Honest uncertainty &amp; simulated fee disclosure
+            </h4>
+            <p className="section-subtitle" style={{ lineHeight: 1.65 }}>
+              Observed historical views are crawl-time snapshots (59 to 1,055 days post-upload), not
+              fixed 30-day campaign guarantees. Because creator fees and conversions are absent from
+              the public dataset, SpendWise simulates fees from channel scale, labels every fee as{' '}
+              <strong>Simulated</strong>, masks all creator IDs, and keeps audit flags as neutral
+              review signals.
+            </p>
+          </article>
         </div>
       </section>
 
@@ -481,7 +663,7 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
       <section id="workflow" className="section-rule gsap-reveal" aria-labelledby="workflow-heading">
         <div className="section-header">
           <div>
-            <h3 id="workflow-heading" className="editorial-heading">
+            <h3 id="workflow-heading" className="editorial-heading gsap-scroll-heading">
               From plain-language brief to{' '}
               <span className="editorial-italic">revisable allocation</span>
             </h3>
@@ -492,7 +674,7 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
         </div>
 
         <div className="workflow-grid">
-          <div className="workflow-step gsap-workflow-step">
+          <div className="workflow-step gsap-workflow-step liquid-glass-panel" style={{ padding: '20px', borderRadius: 'var(--radius-lg)' }}>
             <span className="workflow-index">01 / BRIEF &amp; GUARDRAILS</span>
             <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 600 }}>
               State goal, audience, and budget
@@ -503,7 +685,7 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
             </p>
           </div>
 
-          <div className="workflow-step gsap-workflow-step">
+          <div className="workflow-step gsap-workflow-step liquid-glass-panel" style={{ padding: '20px', borderRadius: 'var(--radius-lg)' }}>
             <span className="workflow-index">02 / CONSTRAINED OPTIMIZATION</span>
             <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 600 }}>
               Inspect intervals and trade-offs
@@ -514,7 +696,7 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
             </p>
           </div>
 
-          <div className="workflow-step gsap-workflow-step">
+          <div className="workflow-step gsap-workflow-step liquid-glass-panel" style={{ padding: '20px', borderRadius: 'var(--radius-lg)' }}>
             <span className="workflow-index">03 / NATURAL-LANGUAGE REVISION</span>
             <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 600 }}>
               Challenge or cut budget live
@@ -523,57 +705,6 @@ export function LandingPage({ onOpenWorkspace, theme }: LandingPageProps) {
               Ask “Why not Creator-004?” or “Cut the budget to ₹6,00,000” to recompute allocations
               with a structured before/after diff, then approve or export.
             </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Open Editorial Section: Methodology & Responsible Use */}
-      <section
-        id="methodology"
-        className="section-rule gsap-reveal"
-        aria-labelledby="methodology-heading"
-      >
-        <div className="methodology-split">
-          <div>
-            <h3 id="methodology-heading" className="editorial-heading">
-              Honest uncertainty &amp;{' '}
-              <span className="editorial-italic">responsible defaults</span>
-            </h3>
-            <p className="section-subtitle" style={{ marginTop: '8px', lineHeight: 1.65 }}>
-              Historical dataset outcomes are crawl-time snapshots, not post-age-standardized
-              30-day outcomes. SpendWise labels every simulated fee, masks all creator identifiers,
-              and separates model evidence from LLM-assisted explanation.
-            </p>
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '14px',
-              borderLeft: '1px solid var(--border-hairline)',
-              paddingLeft: '24px',
-            }}
-          >
-            <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-              Ready to test a campaign brief or inspect the interactive mock workspace?
-            </div>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => onOpenWorkspace(false)}
-              >
-                Open Campaign Workspace
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => onOpenWorkspace(true)}
-              >
-                Launch Sample Plan
-              </button>
-            </div>
           </div>
         </div>
       </section>

@@ -7,7 +7,7 @@ import type {
   ReviseRequest,
 } from '../types/api';
 
-const DEFAULT_BASE_URL = 'http://127.0.0.1:8000';
+const DEFAULT_BASE_URL = import.meta.env.DEV ? 'http://127.0.0.1:8000' : '';
 const REQUEST_TIMEOUT_MS = 12000;
 
 export class ApiError extends Error {

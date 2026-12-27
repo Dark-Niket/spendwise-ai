@@ -8,6 +8,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.agents.campaign_auditor import audit_creator_endpoint
 from app.agents.influencer_intel import get_influencer_intel_service
@@ -28,12 +30,16 @@ from app.schemas.campaign import (
 from app.services.decision_engine import build_campaign_plan, revise_campaign_plan
 
 CAMPAIGN_STORE: dict[str, PlanResponse] = {}
-CAMPAIGNS_FILE = DATA_PROCESSED_DIR / "campaigns.json"
+CAMPAIGNS_FILE = (
+    Path("/tmp/spendwise_campaigns.json")
+    if os.environ.get("VERCEL")
+    else DATA_PROCESSED_DIR / "campaigns.json"
+)
 
 
 def _persist_campaigns() -> None:
     try:
-        DATA_PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+        CAMPAIGNS_FILE.parent.mkdir(parents=True, exist_ok=True)
         payload = {cid: plan.model_dump() for cid, plan in CAMPAIGN_STORE.items()}
         CAMPAIGNS_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     except OSError:
@@ -61,7 +67,7 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=CORS_ORIGINS,
-        allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+        allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[a-zA-Z0-9-]+\.vercel\.app$",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -153,6 +159,21 @@ def create_app() -> FastAPI:
         if not existing:
             raise HTTPException(status_code=404, detail=f"Campaign '{campaign_id}' not found.")
         return existing
+
+    frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    if frontend_dist.is_dir():
+        assets_dir = frontend_dist / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_spa(full_path: str) -> FileResponse:
+            if full_path.startswith("api/") or full_path == "health":
+                raise HTTPException(status_code=404, detail="Not Found")
+            candidate = frontend_dist / full_path
+            if full_path and candidate.is_file():
+                return FileResponse(candidate)
+            return FileResponse(frontend_dist / "index.html")
 
     return app
 

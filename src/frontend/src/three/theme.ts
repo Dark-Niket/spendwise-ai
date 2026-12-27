@@ -1,4 +1,8 @@
-import type { ThemeId } from '../components/AppShell';
+import {
+  parseThemeId,
+  type ColorPaletteId,
+  type ThemeId,
+} from '../components/AppShell';
 
 export interface ThreePalette {
   id: ThemeId;
@@ -18,77 +22,87 @@ export interface ThreePalette {
   warning: string;
 }
 
-export const THREE_PALETTES: Record<ThemeId, ThreePalette> = {
-  'dark-graphite': {
-    id: 'dark-graphite',
-    isDark: true,
-    bg: '#0b0d11',
-    surface: '#141820',
-    ink: '#f1f3f5',
-    accent: '#3b82f6',
-    accentGlow: '#60a5fa',
-    chassis: '#1b2029',
-    chassisTrim: '#3a4252',
-    desk: '#0d1016',
-    ambient: '#94a3b8',
-    keyLight: '#f8fafc',
-    rimLight: '#60a5fa',
-    success: '#34d399',
-    warning: '#eab308',
-  },
-  'dark-ink': {
-    id: 'dark-ink',
-    isDark: true,
-    bg: '#080d16',
-    surface: '#0f1724',
-    ink: '#edf2f7',
-    accent: '#0ea5e9',
-    accentGlow: '#38bdf8',
-    chassis: '#142033',
-    chassisTrim: '#314766',
-    desk: '#09101c',
-    ambient: '#7dd3fc',
-    keyLight: '#f1f5f9',
-    rimLight: '#38bdf8',
-    success: '#34d399',
-    warning: '#fbbf24',
-  },
-  'light-paper': {
-    id: 'light-paper',
-    isDark: false,
-    bg: '#fff8ed',
-    surface: '#fffcf6',
-    ink: '#4a2518',
+const PALETTE_ACCENTS: Record<
+  ColorPaletteId,
+  { accent: string; glowDark: string; glowLight: string; darkBg: string; darkChassis: string; lightBg: string; lightChassis: string }
+> = {
+  terracotta: {
     accent: '#e2442d',
-    accentGlow: '#f6bd45',
-    chassis: '#f2e6d3',
-    chassisTrim: '#713d2c',
-    desk: '#f8f0e2',
-    ambient: '#fff8ed',
-    keyLight: '#fffaf0',
-    rimLight: '#e2442d',
-    success: '#2e6b47',
-    warning: '#f6bd45',
+    glowDark: '#fb7185',
+    glowLight: '#e2442d',
+    darkBg: '#110a0c',
+    darkChassis: '#221418',
+    lightBg: '#fff8ed',
+    lightChassis: '#f2e6d3',
   },
-  'light-swiss': {
-    id: 'light-swiss',
-    isDark: false,
-    bg: '#f4f6f9',
-    surface: '#ffffff',
-    ink: '#0f172a',
+  ocean: {
+    accent: '#0284c7',
+    glowDark: '#38bdf8',
+    glowLight: '#0284c7',
+    darkBg: '#070d16',
+    darkChassis: '#122033',
+    lightBg: '#f0f7fa',
+    lightChassis: '#d4ebf7',
+  },
+  emerald: {
+    accent: '#10b981',
+    glowDark: '#34d399',
+    glowLight: '#059669',
+    darkBg: '#06110d',
+    darkChassis: '#13281f',
+    lightBg: '#f1faf6',
+    lightChassis: '#d1fae5',
+  },
+  plum: {
+    accent: '#9333ea',
+    glowDark: '#c084fc',
+    glowLight: '#7e22ce',
+    darkBg: '#0e0916',
+    darkChassis: '#211834',
+    lightBg: '#f7f4ff',
+    lightChassis: '#e9d5ff',
+  },
+  slate: {
     accent: '#0f766e',
-    accentGlow: '#14b8a6',
-    chassis: '#dde3ec',
-    chassisTrim: '#8b99ad',
-    desk: '#e8edf4',
-    ambient: '#f1f5f9',
-    keyLight: '#ffffff',
-    rimLight: '#14b8a6',
-    success: '#047857',
-    warning: '#d97706',
+    glowDark: '#2dd4bf',
+    glowLight: '#0f766e',
+    darkBg: '#0b0e14',
+    darkChassis: '#1b2029',
+    lightBg: '#f4f6f9',
+    lightChassis: '#dde3ec',
+  },
+  amber: {
+    accent: '#d97706',
+    glowDark: '#fbbf24',
+    glowLight: '#d97706',
+    darkBg: '#120d07',
+    darkChassis: '#261c0f',
+    lightBg: '#fffbeb',
+    lightChassis: '#fde68a',
   },
 };
 
 export function getThreePalette(theme: ThemeId): ThreePalette {
-  return THREE_PALETTES[theme] ?? THREE_PALETTES['dark-graphite'];
+  const { mode, palette } = parseThemeId(theme);
+  const isDark = mode === 'dark';
+  const cfg = PALETTE_ACCENTS[palette];
+  const glow = isDark ? cfg.glowDark : cfg.glowLight;
+
+  return {
+    id: theme,
+    isDark,
+    bg: isDark ? cfg.darkBg : cfg.lightBg,
+    surface: isDark ? '#11151e' : '#ffffff',
+    ink: isDark ? '#f8fafc' : '#141821',
+    accent: cfg.accent,
+    accentGlow: glow,
+    chassis: isDark ? cfg.darkChassis : cfg.lightChassis,
+    chassisTrim: isDark ? '#475569' : '#94a3b8',
+    desk: isDark ? cfg.darkBg : cfg.lightBg,
+    ambient: isDark ? glow : '#f8fafc',
+    keyLight: '#ffffff',
+    rimLight: glow,
+    success: isDark ? '#34d399' : '#047857',
+    warning: isDark ? '#fbbf24' : '#d97706',
+  };
 }

@@ -20,9 +20,14 @@ describe('SpendWise Campaign Planning App', () => {
       screen.getByRole('heading', { level: 2, name: /Creator budgets, allocated with evidence\./i })
     ).toBeInTheDocument();
 
-    const themeSelect = screen.getByLabelText(/Color theme/i);
-    await user.selectOptions(themeSelect, 'light-paper');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light-paper');
+    const modeToggle = screen.getByRole('button', { name: /Switch to dark mode/i });
+    await user.click(modeToggle);
+    expect(document.documentElement.getAttribute('data-mode')).toBe('dark');
+
+    const paletteSelect = screen.getByLabelText(/Color palette/i);
+    await user.selectOptions(paletteSelect, 'emerald');
+    expect(document.documentElement.getAttribute('data-palette')).toBe('emerald');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark-emerald');
 
     await user.click(screen.getAllByRole('button', { name: /Open Campaign Workspace/i })[0]);
 

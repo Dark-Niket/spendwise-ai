@@ -1,15 +1,27 @@
 import type { ReactNode } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { Moon, ShieldCheck, Sun } from 'lucide-react';
 
 export type ActiveView = 'landing' | 'workspace';
-export type ThemeId = 'dark-graphite' | 'dark-ink' | 'light-paper' | 'light-swiss';
+export type ThemeMode = 'dark' | 'light';
+export type ColorPaletteId = 'terracotta' | 'ocean' | 'emerald' | 'plum' | 'slate' | 'amber';
+export type ThemeId = `${ThemeMode}-${ColorPaletteId}`;
 
-export const THEME_OPTIONS: { id: ThemeId; label: string }[] = [
-  { id: 'dark-graphite', label: 'Dark · Graphite' },
-  { id: 'dark-ink', label: 'Dark · Midnight Ink' },
-  { id: 'light-paper', label: 'Light · Editorial Paper' },
-  { id: 'light-swiss', label: 'Light · Swiss Studio' },
+export const PALETTE_OPTIONS: { id: ColorPaletteId; label: string; swatch: string }[] = [
+  { id: 'terracotta', label: 'Terracotta', swatch: '#e2442d' },
+  { id: 'ocean', label: 'Oceanic', swatch: '#0ea5e9' },
+  { id: 'emerald', label: 'Emerald', swatch: '#10b981' },
+  { id: 'plum', label: 'Velvet Plum', swatch: '#a855f7' },
+  { id: 'slate', label: 'Swiss Slate', swatch: '#0f766e' },
+  { id: 'amber', label: 'Solar Amber', swatch: '#d97706' },
 ];
+
+export function parseThemeId(theme: ThemeId): { mode: ThemeMode; palette: ColorPaletteId } {
+  const [rawMode, rawPalette] = theme.split('-') as [ThemeMode, ColorPaletteId];
+  const mode: ThemeMode = rawMode === 'dark' ? 'dark' : 'light';
+  const validPalettes = new Set<ColorPaletteId>(PALETTE_OPTIONS.map((p) => p.id));
+  const palette: ColorPaletteId = validPalettes.has(rawPalette) ? rawPalette : 'terracotta';
+  return { mode, palette };
+}
 
 interface AppShellProps {
   activeView: ActiveView;
@@ -33,6 +45,18 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const isOnline = apiStatusLabel === 'Backend Online';
+
+  const { mode, palette } = parseThemeId(theme);
+  const currentPalette = PALETTE_OPTIONS.find((p) => p.id === palette) ?? PALETTE_OPTIONS[0];
+
+  const handleToggleMode = () => {
+    const nextMode: ThemeMode = mode === 'dark' ? 'light' : 'dark';
+    onChangeTheme(`${nextMode}-${palette}`);
+  };
+
+  const handlePaletteChange = (nextPalette: ColorPaletteId) => {
+    onChangeTheme(`${mode}-${nextPalette}`);
+  };
 
   return (
     <div className="app-shell">
@@ -82,22 +106,45 @@ export function AppShell({
           </div>
 
           <div className="header-meta">
-            <label htmlFor="theme-selector" className="sr-only">
-              Color theme
-            </label>
-            <select
-              id="theme-selector"
-              className="theme-select"
-              value={theme}
-              onChange={(e) => onChangeTheme(e.target.value as ThemeId)}
-              aria-label="Color theme"
+            <button
+              type="button"
+              className="btn btn-sm theme-mode-toggle"
+              onClick={handleToggleMode}
+              aria-label={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}
+              aria-pressed={mode === 'dark'}
+              title={mode === 'dark' ? 'Dark mode active (click for Light)' : 'Light mode active (click for Dark)'}
             >
-              {THEME_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              {mode === 'dark' ? (
+                <Moon size={15} strokeWidth={1.85} aria-hidden="true" />
+              ) : (
+                <Sun size={15} strokeWidth={1.85} aria-hidden="true" />
+              )}
+              <span>{mode === 'dark' ? 'Dark' : 'Light'}</span>
+            </button>
+
+            <div className="palette-select-wrap">
+              <span
+                className="palette-swatch-dot"
+                style={{ backgroundColor: currentPalette.swatch }}
+                aria-hidden="true"
+              />
+              <label htmlFor="palette-selector" className="sr-only">
+                Color palette
+              </label>
+              <select
+                id="palette-selector"
+                className="theme-select"
+                value={palette}
+                onChange={(e) => handlePaletteChange(e.target.value as ColorPaletteId)}
+                aria-label="Color palette"
+              >
+                {PALETTE_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <span className="status-inline" title="Backend connection status">
               <span
